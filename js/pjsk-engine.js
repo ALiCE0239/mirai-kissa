@@ -140,8 +140,10 @@ const PjskEngine = {
     { id: 10, label: 'TOP 10', sheetKey: '10' },
     { id: 50, label: 'TOP 50', sheetKey: '50' },
     { id: 100, label: 'TOP 100', sheetKey: '100' },
+    { id: 200, label: 'TOP 200', sheetKey: '200' },
     { id: 500, label: 'TOP 500', sheetKey: '500' },
     { id: 1000, label: 'TOP 1000', sheetKey: '1000' },
+    { id: 2000, label: 'TOP 2000', sheetKey: '2000' },
     { id: 5000, label: 'TOP 5000', sheetKey: '5000' },
   ],
 
