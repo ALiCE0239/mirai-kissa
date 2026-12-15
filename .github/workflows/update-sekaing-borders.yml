@@ -1,0 +1,87 @@
+name: Update seka.ing borders
+
+on:
+  schedule:
+    # イベント終了はだいたい 20:59 JST（11:59 UTC）。ワールドリンクは 19:59 JST もある
+    - cron: "20 11,12,13 * * *"
+    - cron: "20 0 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: sekaing-borders
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check for newly finished events
+        id: check
+        run: |
+          python3 tools/import-border-sekaing.py --check | tee /tmp/sekaing-check.log
+          if grep -q '^SKIP:' /tmp/sekaing-check.log; then
+            echo "needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Playwright
+        if: steps.check.outputs.needed == 'true'
+        run: |
+          python3 -m pip install --upgrade pip
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Import finals from jp.seka.ing
+        if: steps.check.outputs.needed == 'true'
+        run: python3 tools/import-border-sekaing.py --auto --browser
+
+      - name: Commit if data changed
+        if: steps.check.outputs.needed == 'true'
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add js/border-rankings-data.js data/border-rankings.json data/sekaing-finals.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "データに差分はありません"
+            exit 0
+          fi
+          git commit -m "seka.ing の終了イベント着地ボーダーを更新する。"
+          git push origin HEAD
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare site
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          VERSION="$(git rev-parse --short HEAD)"
+          BUILT_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          mkdir -p _site
+          cp index.html admin.html 管理者ページ.html _site/
+          cp ads.txt _site/ 2>/dev/null || true
+          cp -r css js data img 管理者 _site/
+          touch _site/.nojekyll
+          sed -i 's/content="dev"/content="'"${VERSION}"'"/' _site/index.html
+          find _site -name '*.html' -type f -exec sed -i 's/?v=[0-9A-Za-z._-]*/?v='"${VERSION}"'/g' {} +
+          printf '{"version":"%s","builtAt":"%s"}\n' "$VERSION" "$BUILT_AT" > _site/version.json
+
+      - name: Deploy to gh-pages
+        if: steps.commit.outputs.changed == 'true'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./_site
+          publish_branch: gh-pages
+          cname: 39cafe.fictionscale.jp

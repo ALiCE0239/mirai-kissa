@@ -703,6 +703,18 @@ input, select {
 .tool-card--related {
   --tool-accent: #0ea5e9;
   --tool-bg-tint: rgba(14, 165, 233, 0.07);
+  cursor: default;
+}
+
+.tool-card--related-record {
+  --tool-accent: #7c3aed;
+  --tool-bg-tint: rgba(124, 58, 237, 0.07);
+}
+
+.tool-card__body {
+  display: block;
+  text-decoration: none;
+  color: inherit;
 }
 
 .tool-card__extlink {
@@ -710,6 +722,28 @@ input, select {
   margin-left: 4px;
   color: var(--tool-accent);
   opacity: 0.85;
+}
+
+.tool-card__credit {
+  margin-top: 0.7rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid color-mix(in srgb, var(--tool-accent) 16%, transparent);
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+.tool-card__credit a {
+  color: var(--tool-accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tool-card__credit a:hover {
+  text-decoration: underline;
 }
 
 /* legacy class aliases (他ページで参照される場合) */

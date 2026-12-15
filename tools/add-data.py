@@ -31,7 +31,7 @@ LIST_MARKER = "■ リスト"
 # --- イベントボーダー ---
 BORDER_JS = ROOT / "js" / "border-rankings-data.js"
 BORDER_XLSX_EXPORT = ROOT / "tools" / "export-border-xlsx.py"
-TIERS = ["10", "50", "100", "500", "1000", "5000"]
+TIERS = ["10", "50", "100", "200", "500", "1000", "2000", "5000"]
 TIER_LABEL = {t: f"TOP{t}" for t in TIERS}
 ROW_KEYS = ["eventName", "pointsDisplay", "eventType", "banner", "unit", "days", "bonus", "points"]
 DEFAULT_SOURCE = "参考データ/【完全版】プロセカボーダーランキング のコピー"

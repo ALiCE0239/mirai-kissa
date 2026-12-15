@@ -9,7 +9,7 @@ export-border-xlsx.py の逆方向。Excel を編集用シートとして使い�
   1. PYTHONPATH=./.pylibs python3 tools/export-border-xlsx.py
        → 現行データを data/イベントボーダー一覧.xlsx に書き出し（初回/最新化）
   2. 「イベント別」シートを編集
-       - 1イベント＝1行。T10/T50/T100/T500/T1000/T5000 列にボーダーPtを入力
+       - 1イベント＝1行。T10/T50/T100/T200/T500/T1000/T2000/T5000 列にボーダーPtを入力
        - 空欄の順位帯は、その帯のデータなしとして扱う（詰めなくてよい）
        - バナー/ユニット/種別/日数/ボーナスも各行に入力
   3. PYTHONPATH=./.pylibs python3 tools/import-border-xlsx.py
@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent
 XLSX = ROOT / "data" / "イベントボーダー一覧.xlsx"
 OUT = ROOT / "js" / "border-rankings-data.js"
 
-TIERS = ["10", "50", "100", "500", "1000", "5000"]
+TIERS = ["10", "50", "100", "200", "500", "1000", "2000", "5000"]
 PIVOT_SHEET = "イベント別"
 DEFAULT_SOURCE = "参考データ/【完全版】プロセカボーダーランキング のコピー"
 

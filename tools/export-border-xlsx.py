@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "js" / "border-rankings-data.js"
 OUT = ROOT / "data" / "イベントボーダー一覧.xlsx"
 
-TIERS = ["10", "50", "100", "500", "1000", "5000"]
+TIERS = ["10", "50", "100", "200", "500", "1000", "2000", "5000"]
 HEADER_FILL = PatternFill("solid", fgColor="4F46E5")
 HEADER_FONT = Font(color="FFFFFF", bold=True)
 
