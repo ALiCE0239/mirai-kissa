@@ -14,6 +14,9 @@ T10/T50/T100/T200/T500/T1000/T2000/T5000 を上書きする。
 Cloudflare で API が 403 のときは Playwright でサイトを開くか、
 data/sekaing-finals.json を使う。
 
+バナー（Cover Character）は https://pjsk.moe/ja-jp/events/{id}/ と同じ
+metadata.pjsk.moe の eventStories.bannerGameCharacterUnitId。
+
 使い方:
   python3 tools/import-border-sekaing.py
   python3 tools/import-border-sekaing.py --auto
@@ -38,10 +41,21 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_JS = ROOT / "js" / "border-rankings-data.js"
 OUT_JSON = ROOT / "data" / "border-rankings.json"
 CACHE = ROOT / "data" / "sekaing-finals.json"
+BANNER_CACHE = ROOT / "data" / "event-banners.json"
 BASE = "https://jp.seka.ing"
-MASTER_EVENTS_URL = (
-    "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/main/events.json"
-)
+MASTER_BASE = "https://raw.githubusercontent.com/Sekai-World/sekai-master-db-diff/main"
+MASTER_EVENTS_URL = f"{MASTER_BASE}/events.json"
+# バナー（Cover Character）は pjsk.moe と同じマスター
+PJSK_MOE_MASTER = "https://metadata.pjsk.moe/jp/master"
+PJSK_MOE_EVENT = "https://pjsk.moe/ja-jp/events/{id}/"
+
+VS_UNIT_PREFIX = {
+    "light_sound": "レオニ",
+    "idol": "モモジャン",
+    "street": "ビビ",
+    "theme_park": "ダショ",
+    "school_refusal": "ニーゴ",
+}
 # 集計直後はスナップショットが途中のことがある
 GRACE = timedelta(minutes=15)
 # 終了後しばらくは終値として再取得する
@@ -376,6 +390,130 @@ def map_type(ev: dict) -> str:
     return TYPE_LABEL.get(str(ev.get("type") or ""), str(ev.get("type") or ""))
 
 
+_banner_maps: dict[str, dict] | None = None
+
+
+def _pjsk_banner_label(unit_row: dict, chars: dict[int, str]) -> str:
+    """pjsk.moe の Cover Character と同じ名前（診断用は下の名前）。"""
+    cid = unit_row.get("gameCharacterId")
+    given = chars.get(cid) or ""
+    if not given:
+        return ""
+    if cid is None or int(cid) < 21:
+        return given
+    prefix = VS_UNIT_PREFIX.get(str(unit_row.get("unit") or ""), "")
+    if not prefix:
+        return given
+    if given == "ミク":
+        return prefix + "ミク"
+    if given == "ルカ" and prefix == "ビビ":
+        return "ビビルカ"
+    return prefix + given
+
+
+def _build_banner_maps() -> dict[str, dict]:
+    """https://pjsk.moe/ja-jp/events/{id}/ の Cover Character。
+    実体は metadata.pjsk.moe の eventStories.bannerGameCharacterUnitId。"""
+    stories = http_get_json(f"{PJSK_MOE_MASTER}/eventStories.json")
+    units = {int(u["id"]): u for u in http_get_json(f"{PJSK_MOE_MASTER}/gameCharacterUnits.json")}
+    chars = {
+        int(c["id"]): (c.get("givenName") or c.get("firstName") or "")
+        for c in http_get_json(f"{PJSK_MOE_MASTER}/gameCharacters.json")
+    }
+    events = http_get_json(f"{PJSK_MOE_MASTER}/events.json")
+    event_by_id = {int(e["id"]): e for e in events if e.get("id") is not None}
+
+    by_id: dict[int, str] = {}
+    by_name: dict[str, str] = {}
+    for st in stories:
+        eid = st.get("eventId")
+        if eid is None:
+            continue
+        eid = int(eid)
+        ev = event_by_id.get(eid) or {}
+        name = str(ev.get("name") or "")
+        if ev.get("eventType") == "world_bloom" or "Memories" in name or "テスト" in name:
+            continue
+        uid = st.get("bannerGameCharacterUnitId")
+        unit_row = units.get(int(uid)) if uid is not None else None
+        if not unit_row:
+            continue
+        label = _pjsk_banner_label(unit_row, chars)
+        if not label:
+            continue
+        by_id[eid] = label
+        if name:
+            by_name[norm_name(name)] = label
+    payload = {
+        "source": "https://pjsk.moe/ja-jp/events/{id}/",
+        "byId": {str(k): v for k, v in by_id.items()},
+        "byName": by_name,
+    }
+    BANNER_CACHE.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {"byId": by_id, "byName": by_name}
+
+
+def banner_maps() -> dict[str, dict]:
+    global _banner_maps
+    if _banner_maps is not None:
+        return _banner_maps
+    try:
+        _banner_maps = _build_banner_maps()
+        return _banner_maps
+    except Exception as err:
+        print(f"pjsk.moe のバナー取得に失敗（{err}）")
+    if BANNER_CACHE.exists():
+        try:
+            raw = json.loads(BANNER_CACHE.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and "byId" in raw:
+                _banner_maps = {
+                    "byId": {int(k): v for k, v in (raw.get("byId") or {}).items() if v},
+                    "byName": dict(raw.get("byName") or {}),
+                }
+                return _banner_maps
+            _banner_maps = {
+                "byId": {int(k): v for k, v in raw.items() if v},
+                "byName": {},
+            }
+            return _banner_maps
+        except (TypeError, ValueError):
+            pass
+    _banner_maps = {"byId": {}, "byName": {}}
+    return _banner_maps
+
+
+def infer_banner(ev: dict, event_type: str) -> str:
+    if event_type in ("ワールドリンク", "Memories") or ev.get("type") == "world_bloom":
+        return ""
+    if "Memories" in str(ev.get("name") or ""):
+        return ""
+    maps = banner_maps()
+    eid = ev.get("id")
+    if eid is not None:
+        hit = maps["byId"].get(int(eid))
+        if hit:
+            return hit
+    return maps["byName"].get(norm_name(str(ev.get("name") or "")), "")
+
+
+def apply_pjsk_banners(merged: list[dict], stats: dict) -> None:
+    maps = banner_maps()
+    by_name = maps.get("byName") or {}
+    filled = 0
+    for ev in merged:
+        if ev.get("eventType") in ("ワールドリンク", "Memories"):
+            continue
+        if "Memories" in str(ev.get("eventName") or ""):
+            continue
+        label = by_name.get(norm_name(ev.get("eventName") or ""))
+        if not label:
+            continue
+        if ev.get("banner") != label:
+            ev["banner"] = label
+            filled += 1
+    stats["banners_filled"] = filled
+
+
 def existing_events_by_norm(prior: dict | None) -> dict[str, dict]:
     out: dict[str, dict] = {}
     if not prior:
@@ -424,7 +562,7 @@ def merge(prior: dict | None, seka: dict) -> tuple[dict, dict]:
     existing = existing_events_by_norm(prior)
     used = set()
     merged = []
-    stats = {"src": len(se_events), "updated": 0, "added": 0, "kept": 0}
+    stats = {"src": len(se_events), "updated": 0, "added": 0, "kept": 0, "banners_filled": 0}
 
     for se in se_events:
         name = str(se.get("name") or "").strip()
@@ -487,6 +625,8 @@ def merge(prior: dict | None, seka: dict) -> tuple[dict, dict]:
                 "points": {t: p for t, p in old["points"].items() if p},
             }
         )
+
+    apply_pjsk_banners(merged, stats)
 
     ranks = {t: [] for t in TIERS}
     for ev in merged:
@@ -565,6 +705,7 @@ def print_summary(data: dict, stats: dict) -> None:
     print(f"  {OUT_JSON}")
     print(
         f"  seka.ing {stats['src']} 件 → 更新 {stats['updated']} / 追加 {stats['added']} / 既存のみ残し {stats['kept']}"
+        + (f" / バナー補完 {stats['banners_filled']}" if stats.get("banners_filled") else "")
     )
     print(f"  順位帯: {counts}")
     print(f"  バナー {len(data['banners'])}件 / ユニット {len(data['units'])}件 {data['units']}")
