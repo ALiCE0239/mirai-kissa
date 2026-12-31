@@ -40,6 +40,7 @@ App: `MiraiToolCard`, `CalculatorTool.accent`
 | ポイント調整NEXT | yellow + 強調枠 | （未） |
 | キズナ | green | キズナ / green |
 | イベラン診断 | blue | イベント / blue |
+| 歴代ボーダー | sky (`#0284c7`) | （未） |
 
 ## コンポーネント対応
 

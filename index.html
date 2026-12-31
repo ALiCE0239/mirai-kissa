@@ -39,8 +39,9 @@
   <title>未来喫茶 — プロセカ計算機ツール集</title>
   <meta name="description" content="プロジェクトセカイの各種計算機をまとめた未来喫茶。あまつゆ・イベントPt・実効値・ポイント調整・キズナ・イベラン診断。">
   <link rel="icon" href="img/icon.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=61">
+  <link rel="stylesheet" href="css/style.css?v=62">
   <link rel="stylesheet" href="css/community.css?v=46">
+  <link rel="stylesheet" href="css/bingo.css?v=3">
   <link rel="stylesheet" href="css/ads.css?v=1">
 </head>
 <body>
@@ -107,6 +108,14 @@
         </p>
       </section>
 
+      <section class="home-bingo home-animate" aria-labelledby="homeBingoHeading">
+        <div class="section-heading">
+          <h2 id="homeBingoHeading">みんなで埋めようチアフルビンゴ！</h2>
+          <p>チアフルライブで遊んだ曲をみんなで埋めて、ビンゴを狙います</p>
+        </div>
+        <div id="homeBingoRoot"><p class="text-muted">チアフルビンゴを読み込み中…</p></div>
+      </section>
+
       <div class="home-tools-panel" id="homeToolsPanel" hidden>
       <section class="home-tools" aria-labelledby="homeToolsHeading">
         <div class="section-heading">
@@ -160,14 +169,21 @@
               <p>ボーダー参考データから推定Ptを算出し、達成度をS〜Dで診断</p>
             </div>
           </a>
-          <a href="#/adjust" class="tool-card tool-card--adjust" data-link style="--card-delay: 60ms">
+          <a href="#/borders" class="tool-card tool-card--borders" data-link style="--card-delay: 60ms">
+            <span class="tool-card__stripe" aria-hidden="true"></span>
+            <div class="tool-card__main">
+              <h3>歴代ボーダー</h3>
+              <p>過去イベントの着地Ptを順位帯・バナー・ユニットで一覧</p>
+            </div>
+          </a>
+          <a href="#/adjust" class="tool-card tool-card--adjust" data-link style="--card-delay: 120ms">
             <span class="tool-card__stripe" aria-hidden="true"></span>
             <div class="tool-card__main">
               <h3>ポイント調整</h3>
               <p>目標Ptに一致するスコア・ボーナス・炊き数を検索（基礎点100固定）</p>
             </div>
           </a>
-          <a href="#/adjust-next" class="tool-card tool-card--adjust-next" data-link style="--card-delay: 120ms">
+          <a href="#/adjust-next" class="tool-card tool-card--adjust-next" data-link style="--card-delay: 180ms">
             <span class="tool-card__stripe" aria-hidden="true"></span>
             <div class="tool-card__main">
               <h3>ポイント調整NEXT</h3>
@@ -244,6 +260,9 @@
       <section class="home-news">
         <div class="section-heading"><h2>📢 お知らせ</h2></div>
         <div class="info-box home-animate">
+          <strong>2026.12.31</strong> — 「みんなで埋めようチアフルビンゴ！」を追加しました。チアフル開催中はホームの25×25マスをみんなで埋め、個人ビンゴはマイページから作れます。
+        </div>
+        <div class="info-box home-animate mt-2">
           <strong>2026.07.13</strong> — ログイン・マイページ・掲示板（イベラン広告 / マイセカイ宣伝）を追加しました。コミュニティ機能はログイン後にご利用ください。攻略図書館も順次追加予定です。
         </div>
         <div class="info-box home-animate mt-2">
@@ -523,6 +542,7 @@
           <a href="#/" class="back-link" data-link>← ホームに戻る</a>
           <h1>📈 イベラン診断</h1>
           <p>参考データのボーダー履歴から推定Ptを算出し、入力リソースで達成できるか診断します</p>
+          <p class="calc-header__links"><a href="#/borders" data-link>歴代ボーダー一覧を見る</a></p>
         </div>
         <div class="calc-form">
           <div class="form-group">
@@ -575,6 +595,60 @@
           </div>
           <p class="form-hint diagnosis-save-hint" id="diagnosisSaveHint" hidden>960×540px の横長カード画像をダウンロードします</p>
           <div id="diagnosisResultBody" class="diagnosis-result"></div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tmpl-borders">
+    <div class="page-content page-enter">
+      <div class="calc-page calc-page--wide">
+        <div class="calc-header">
+          <a href="#/" class="back-link" data-link>← ホームに戻る</a>
+          <h1>📊 歴代ボーダー</h1>
+          <p>過去イベントの着地Ptを順位帯・バナー・ユニットで切り替えられます。イベラン診断と同じ公開データです</p>
+          <p class="calc-header__links"><a href="#/diagnosis" data-link>イベラン診断へ</a></p>
+        </div>
+        <div id="bordersRoot">
+          <div class="calc-form borders-filters">
+            <div class="form-group">
+              <label id="bordersRankLabel">順位帯</label>
+              <div class="taki-chips borders-ranks" role="radiogroup" aria-labelledby="bordersRankLabel">
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="10" aria-label="TOP 10"><span>10</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="50" aria-label="TOP 50"><span>50</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="100" aria-label="TOP 100"><span>100</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="200" aria-label="TOP 200"><span>200</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="500" aria-label="TOP 500" checked><span>500</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="1000" aria-label="TOP 1000"><span>1000</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="2000" aria-label="TOP 2000"><span>2000</span></label>
+                <label class="taki-chip"><input type="radio" name="bordersRank" value="5000" aria-label="TOP 5000"><span>5000</span></label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bordersFilterType">絞り込み</label>
+                <select class="form-select" id="bordersFilterType" aria-label="絞り込み種別">
+                  <option value="all">すべて</option>
+                  <option value="banner">バナーキャラクター</option>
+                  <option value="unit">ユニット</option>
+                </select>
+              </div>
+              <div class="form-group" id="bordersFilterValueWrap" hidden>
+                <label for="bordersFilterValue" id="bordersFilterValueLabel">値</label>
+                <select class="form-select" id="bordersFilterValue" aria-label="絞り込み値"></select>
+              </div>
+              <div class="form-group">
+                <label for="bordersSort">並び順</label>
+                <select class="form-select" id="bordersSort" aria-label="並び順">
+                  <option value="desc" selected>ボーダーが高い順</option>
+                  <option value="asc">ボーダーが低い順</option>
+                </select>
+              </div>
+            </div>
+            <p class="form-hint" id="bordersHint" hidden></p>
+          </div>
+          <div class="borders-summary" id="bordersSummary"></div>
+          <div id="bordersList"></div>
         </div>
       </div>
     </div>
@@ -1080,6 +1154,58 @@
     </div>
   </template>
 
+  <!-- ==================== チアフルビンゴ ==================== -->
+  <template id="tmpl-bingo">
+    <div class="page-content page-enter">
+      <div class="calc-page calc-page--wide">
+        <div class="calc-header">
+          <a href="#/" class="back-link" data-link>← ホームに戻る</a>
+          <h1>みんなで埋めようチアフルビンゴ！</h1>
+          <p>チアフルライブで遊んだ曲をみんなで埋めてビンゴを狙います</p>
+        </div>
+        <div id="bingoPageRoot"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tmpl-bingo-past">
+    <div class="page-content page-enter">
+      <div class="calc-page">
+        <div class="calc-header">
+          <a href="#/" class="back-link" data-link>← ホームに戻る</a>
+          <h1>過去のビンゴを見る</h1>
+          <p>これまでのチアフルビンゴの達成状況を確認できます</p>
+        </div>
+        <div id="bingoPastRoot"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tmpl-bingo-past-detail">
+    <div class="page-content page-enter">
+      <div class="calc-page calc-page--wide">
+        <div class="calc-header">
+          <a href="#/bingo/past" class="back-link" data-link>← 過去のビンゴ一覧</a>
+          <h1>過去のビンゴ</h1>
+        </div>
+        <div id="bingoPastDetailRoot"></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tmpl-mypage-bingo">
+    <div class="page-content page-enter">
+      <div class="calc-page">
+        <div class="calc-header">
+          <a href="#/mypage" class="back-link" data-link>← マイページに戻る</a>
+          <h1>個人ビンゴ</h1>
+          <p>5×5・中央FREE。好きな曲を選ぶか、ランダムで作れます</p>
+        </div>
+        <div id="mypageBingoRoot"></div>
+      </div>
+    </div>
+  </template>
+
   <!-- ==================== 404 ==================== -->
   <template id="tmpl-404">
     <div class="page-content page-enter">
@@ -1091,10 +1217,10 @@
     </div>
   </template>
 
-  <script defer src="js/load.js?v=4"></script>
+  <script defer src="js/load.js?v=5"></script>
   <script defer src="js/analytics-config.js?v=3"></script>
   <script defer src="js/analytics.js?v=1"></script>
-  <script defer src="js/ads-config.js?v=2"></script>
+  <script defer src="js/ads-config.js?v=3"></script>
   <script defer src="js/ads.js?v=2"></script>
   <script defer src="js/support-config.js?v=2"></script>
   <script defer src="js/support.js?v=2"></script>
@@ -1102,6 +1228,6 @@
   <script type="module" src="js/firebase.js?v=5"></script>
   <script defer src="js/auth.js?v=9"></script>
   <script defer src="js/router.js?v=16"></script>
-  <script defer src="js/app.js?v=36"></script>
+  <script defer src="js/app.js?v=37"></script>
 </body>
 </html>

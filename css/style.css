@@ -658,6 +658,11 @@ input, select {
   --tool-bg-tint: rgba(37, 99, 235, 0.07);
 }
 
+.tool-card--borders {
+  --tool-accent: #0284c7;
+  --tool-bg-tint: rgba(2, 132, 199, 0.07);
+}
+
 .tool-card--exec {
   --tool-accent: #4f46e5;
   --tool-bg-tint: rgba(79, 70, 229, 0.07);
@@ -798,6 +803,21 @@ input, select {
 .calc-header p {
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+.calc-header__links {
+  margin-top: 0.65rem;
+}
+
+.calc-header__links a {
+  color: var(--brand-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.calc-header__links a:hover {
+  color: var(--brand-teal);
+  text-decoration: underline;
 }
 
 /* ---- Calculator Form ---- */
@@ -3002,6 +3022,156 @@ input, select {
 .diagnosis-events strong {
   color: var(--text-primary);
   font-variant-numeric: tabular-nums;
+}
+
+.diagnosis-events-more {
+  margin: 0.75rem 0 0;
+  font-size: 0.88rem;
+}
+
+.diagnosis-events-more a {
+  color: var(--brand-blue);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.diagnosis-events-more a:hover {
+  color: var(--brand-teal);
+  text-decoration: underline;
+}
+
+/* ---- 歴代ボーダー一覧 ---- */
+.borders-filters {
+  margin-bottom: 1.25rem;
+}
+
+.borders-filters .form-row {
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.borders-ranks {
+  margin-top: 0.15rem;
+}
+
+.borders-summary {
+  margin: 0 0 1rem;
+}
+
+.borders-summary__count {
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin: 0 0 0.65rem;
+}
+
+.borders-summary__count strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.borders-summary__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.borders-summary__stats div {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 0.7rem 0.85rem;
+}
+
+.borders-summary__stats dt {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.borders-summary__stats dd {
+  margin: 0.2rem 0 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.borders-summary__source {
+  margin: 0.65rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.borders-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--bg-card);
+  border: 1px solid rgba(var(--rgb-teal), 0.1);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.borders-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.borders-row:last-child {
+  border-bottom: none;
+}
+
+.borders-row__name {
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.borders-row__meta {
+  margin-top: 0.2rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.borders-row__pts {
+  text-align: right;
+}
+
+.borders-row__display {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.borders-row__exact {
+  margin-top: 0.15rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+@media (max-width: 600px) {
+  .borders-filters .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .borders-summary__stats {
+    grid-template-columns: 1fr;
+  }
+
+  .borders-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .borders-row__pts {
+    text-align: left;
+  }
 }
 
 .diagnosis-advice {

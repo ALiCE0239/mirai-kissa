@@ -21,7 +21,7 @@ window.MIRAI_ADS_CONFIG = {
       format: 'autorelaxed',
     },
   },
-  bigPages: ['/diagnosis', '/adjust-next'],
+  bigPages: ['/diagnosis', '/adjust-next', '/borders'],
   // 作成済みだが今は未配置のユニット（保管）
   units: {
     inFeed: {           // インフィード広告

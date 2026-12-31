@@ -1018,6 +1018,19 @@ const MiraiMyPage = (function () {
 
           <div class="mp-cat-card mp-cat-card--feature">
             <div class="mp-cat-card__head">
+              <span class="mp-cat-card__icon">🎯</span>
+              <h3 class="mp-cat-card__title">チアフルビンゴ</h3>
+              <span class="mp-cat-card__badge">NEW</span>
+            </div>
+            <p id="mpBingoSummary" class="mp-cat-card__desc">読み込み中…</p>
+            <div class="mp-cat-card__actions">
+              <a href="#/mypage/bingo" class="btn btn-primary btn-sm" data-link>個人ビンゴを開く</a>
+              <a href="#/bingo" class="btn btn-secondary btn-sm" data-link>共同ビンゴ</a>
+            </div>
+          </div>
+
+          <div class="mp-cat-card mp-cat-card--feature">
+            <div class="mp-cat-card__head">
               <span class="mp-cat-card__icon">📈</span>
               <h3 class="mp-cat-card__title">イベラン支援</h3>
               <span class="mp-cat-card__badge">NEW</span>
@@ -1783,6 +1796,7 @@ const MiraiMyPage = (function () {
       loadRankingSummaries(box, user);
       loadEventBookmarksSummary(box, user);
       loadEventSupportSummary(box, user);
+      loadBingoSummary(box);
     };
     if (!window.MiraiLoad) {
       fill();
@@ -1793,6 +1807,20 @@ const MiraiMyPage = (function () {
       MiraiLoad.ensure('ranking'),
       MiraiLoad.ensure('eventSupportLite'),
     ]).then(fill).catch((e) => console.warn('[mypage] extras:', e));
+  }
+
+  function loadBingoSummary(box) {
+    const el = box.querySelector('#mpBingoSummary');
+    if (!el) return;
+    if (!window.MiraiCheerfulBingo || !MiraiCheerfulBingo.mypageSummary) {
+      el.textContent = '5×5の個人ビンゴを作成できます';
+      return;
+    }
+    MiraiCheerfulBingo.mypageSummary().then((text) => {
+      el.textContent = text;
+    }).catch(() => {
+      el.textContent = '5×5の個人ビンゴを作成できます';
+    });
   }
 
   function loadEventBookmarksSummary(box, user) {
