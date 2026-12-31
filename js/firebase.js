@@ -40,6 +40,9 @@ import {
   increment,
   serverTimestamp,
   Timestamp,
+  runTransaction,
+  onSnapshot,
+  writeBatch,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import {
   getStorage,
@@ -106,6 +109,9 @@ if (!isConfigured(cfg)) {
       increment,
       serverTimestamp,
       Timestamp,
+      runTransaction,
+      onSnapshot,
+      writeBatch,
     },
     storageFns: {
       ref: storageRef,

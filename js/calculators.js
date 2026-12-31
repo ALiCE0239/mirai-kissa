@@ -954,6 +954,9 @@ const Calculators = {
     const rank = r.rank.toLowerCase();
     const plan = r.plan;
 
+    const bordersHref = '#/borders?rank=' + encodeURIComponent(r.borderEst.sheetKey)
+      + '&type=' + encodeURIComponent(r.borderEst.filterType)
+      + '&value=' + encodeURIComponent(r.borderEst.filterValue);
     const eventItems = r.borderEst.topSamples.map((row) => (
       `<li>${esc(row.eventName)}
         <strong>${esc(row.pointsDisplay)}</strong>（${fmtNum(row.points)} Pt）</li>`
@@ -1128,6 +1131,7 @@ const Calculators = {
       <section class="diagnosis-card">
         <h3 class="diagnosis-card__title">参照した上位イベント</h3>
         <ol class="diagnosis-events">${eventItems}</ol>
+        <p class="diagnosis-events-more"><a href="${esc(bordersHref)}" data-link>同じ条件の歴代ボーダー一覧を見る</a></p>
       </section>
 
       <section class="diagnosis-card">

@@ -21,6 +21,11 @@ const MiraiLoad = (function () {
       'js/border-rankings-data.js',
       'js/calculators.js',
     ],
+    borders: [
+      'js/pjsk-engine.js',
+      'js/border-rankings-data.js',
+      'js/borders.js',
+    ],
     eventSupportLite: [
       'js/event-support.js',
     ],
@@ -37,6 +42,9 @@ const MiraiLoad = (function () {
       'js/qr-utils.js',
       'js/friends.js',
       'js/mypage.js',
+      'js/song-master-data.js',
+      'js/cheerful-bingo-data.js',
+      'js/cheerful-bingo.js',
     ],
     board: [
       'js/friends.js',
@@ -44,6 +52,11 @@ const MiraiLoad = (function () {
     ],
     ranking: [
       'js/ranking.js',
+    ],
+    bingo: [
+      'js/song-master-data.js',
+      'js/cheerful-bingo-data.js',
+      'js/cheerful-bingo.js',
     ],
     admin: [
       'js/qr-utils.js',

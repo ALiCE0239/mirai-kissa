@@ -14,6 +14,9 @@
     ※ ランキング登録が「読み込み中」のまま動かない場合:
       ルールに isOwnRankingEntry が含まれているか確認し、Console で「公開」し直す
   - Storage ルール:   data/storage.rules
+    ※ チアフルビンゴのジャケットを Storage に置く場合は songs/ の読み取り許可が必要
+  - チアフルビンゴ: data/firestore.rules の cheerfulBingos / gameData/songMaster/chunks を公開する
+    毎月の自動同期をする場合は GitHub Secrets に FIREBASE_SERVICE_ACCOUNT_JSON を入れる
   - Firestore インデックス: data/firestore.indexes.json
     ※ イベランレポート一覧が出ない場合: eventReports の複合インデックス（isPublished+updatedAtMs / authorUid+updatedAtMs）を Console で作成し、firestore.rules の eventReports を公開する
   - 管理者・ユーザー特典: data/管理者・ユーザー特典設定.txt

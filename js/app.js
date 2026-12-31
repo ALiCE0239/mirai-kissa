@@ -134,6 +134,9 @@
     });
 
     renderHomeCommunity();
+    if (window.MiraiCheerfulBingo) {
+      MiraiCheerfulBingo.initHome();
+    }
     if (typeof MiraiAuth !== 'undefined') {
       MiraiAuth.onChange(() => {
         if (location.hash === '#/' || location.hash === '') renderHomeCommunity();
@@ -191,7 +194,10 @@
     }
 
     router
-      .add('/',         'tmpl-home',      () => initHome())
+      .add('/',         'tmpl-home',      withScripts(['bingo'], () => initHome()))
+      .add('/bingo',    'tmpl-bingo',     withScripts(['bingo'], () => MiraiCheerfulBingo.initBoardPage()))
+      .add('/bingo/past', 'tmpl-bingo-past', withScripts(['bingo'], () => MiraiCheerfulBingo.initPastList()))
+      .add('/bingo/past/:id', 'tmpl-bingo-past-detail', withScripts(['bingo'], (params) => MiraiCheerfulBingo.initPastBoard(params)))
       .add('/amatsuyu', 'tmpl-amatsuyu',  withScripts(['calc'], () => Calculators.initAmatsuyu()))
       .add('/event',    'tmpl-event',     withScripts(['calc'], () => Calculators.initEvent()))
       .add('/exec',     'tmpl-exec',      withScripts(['calc'], () => Calculators.initExec()))
@@ -199,6 +205,7 @@
       .add('/adjust-next', 'tmpl-adjust-next', withScripts(['calc'], () => Calculators.initAdjustNext()))
       .add('/kizuna',   'tmpl-kizuna',    withScripts(['calc'], () => Calculators.initKizuna()))
       .add('/diagnosis','tmpl-diagnosis', withScripts(['diagnosis'], () => Calculators.initDiagnosis()))
+      .add('/borders',  'tmpl-borders',   withScripts(['borders'], () => MiraiBorders.init()))
       .add('/guides',   'tmpl-guides',    withScripts(['guides'], () => GuidesPage.init()))
       .add('/guides/articles/:id', 'tmpl-guides-article', withScripts(['guides'], (params) => GuidesPage.initArticle(params)))
       .add('/guides/reports/:id', 'tmpl-guides-report', withScripts(['guides'], (params) => GuidesPage.initReportDetail(params)))
@@ -214,6 +221,7 @@
       .add('/mypage/profile-card', 'tmpl-profile-card', withScripts(['mypage'], () => guardCommunity(() => MiraiMyPage.initProfileCard())()))
       .add('/mypage/ranking', 'tmpl-ranking-hub', withScripts(['mypage', 'ranking'], () => guardCommunity(() => MiraiRanking.initMypageHub())()))
       .add('/mypage/ranking/:type', 'tmpl-ranking-edit', withScripts(['mypage', 'ranking'], (params) => guardCommunity(() => MiraiRanking.initEdit(params))()))
+      .add('/mypage/bingo', 'tmpl-mypage-bingo', withScripts(['mypage'], () => guardCommunity(() => MiraiCheerfulBingo.initMyPageBingo())()))
       .add('/mypage/event-support', 'tmpl-mypage-event-support', withScripts(['eventSupport'], () => guardCommunity(() => MiraiEventSupport.initHub())()))
       .add('/mypage/event-support/:id/report', 'tmpl-mypage-event-report', withScripts(['eventSupportLite', 'guides'], (params) => guardCommunity(() => GuidesPage.initReportEditor(params))()))
       .add('/mypage/event-support/:id', 'tmpl-mypage-event-archive', withScripts(['eventSupport'], (params) => guardCommunity(() => MiraiEventSupport.initArchive(params))()))
@@ -242,6 +250,11 @@
         '/adjust-next': 'ポイント調整NEXT — 未来喫茶',
         '/kizuna':    'キズナ計算 — 未来喫茶',
         '/diagnosis': 'イベラン診断 — 未来喫茶',
+        '/borders':   '歴代ボーダー — 未来喫茶',
+        '/bingo':     'チアフルビンゴ — 未来喫茶',
+        '/bingo/past': '過去のビンゴ — 未来喫茶',
+        '/bingo/past/:id': '過去のビンゴ — 未来喫茶',
+        '/mypage/bingo': '個人ビンゴ — 未来喫茶',
         '/guides':    '攻略図書館 — 未来喫茶',
         '/support':   'サイトを支援する — 未来喫茶',
         '/admin':     '管理者 — 未来喫茶',
