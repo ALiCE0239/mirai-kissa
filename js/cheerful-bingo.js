@@ -221,6 +221,7 @@ const MiraiCheerfulBingo = (function () {
 
   function watchFills(bingoId, onChange) {
     stopWatch();
+    if (isLocalGuest()) return;
     fb().then((f) => {
       if (!f || !f.configured || !f.dbFns.onSnapshot) return;
       const { collection, onSnapshot } = f.dbFns;
@@ -511,25 +512,29 @@ const MiraiCheerfulBingo = (function () {
     if (!f || !f.configured) return result;
     const { doc, getDoc, runTransaction, serverTimestamp } = f.dbFns;
     const ref = doc(f.db, 'cheerfulBingos', board.id, 'fills', String(songId));
-    await runTransaction(f.db, async (tx) => {
-      const snap = await tx.get(ref);
-      if (snap.exists()) {
-        result.fill = snap.data();
-        return;
+    try {
+      await runTransaction(f.db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (snap.exists()) {
+          result.fill = snap.data();
+          return;
+        }
+        const payload = {
+          uid: user.uid,
+          displayName: name,
+          songId: Number(songId),
+          filledAt: serverTimestamp(),
+        };
+        tx.set(ref, payload);
+        result.claimed = true;
+        result.fill = Object.assign({}, payload, { filledAt: new Date().toISOString() });
+      });
+      if (!result.fill) {
+        const snap = await getDoc(ref);
+        if (snap.exists()) result.fill = snap.data();
       }
-      const payload = {
-        uid: user.uid,
-        displayName: name,
-        songId: Number(songId),
-        filledAt: serverTimestamp(),
-      };
-      tx.set(ref, payload);
-      result.claimed = true;
-      result.fill = Object.assign({}, payload, { filledAt: new Date().toISOString() });
-    });
-    if (!result.fill) {
-      const snap = await getDoc(ref);
-      if (snap.exists()) result.fill = snap.data();
+    } catch (e) {
+      console.warn('[bingo] 共同ビンゴへの反映に失敗:', e);
     }
     return result;
   }
@@ -912,7 +917,15 @@ const MiraiCheerfulBingo = (function () {
               const ok = await askPlayConfirm(song.name || '');
               confirmingPlay = false;
               if (!ok) return;
+              if (!card.filled) card.filled = {};
               card.filled[String(songId)] = true;
+              try {
+                await savePersonal(board.id, card);
+              } catch (e) {
+                delete card.filled[String(songId)];
+                showError(e.message || String(e));
+                return;
+              }
               try {
                 const claim = await claimFill(board, songId);
                 fills = await loadFills(board.id);
@@ -925,13 +938,13 @@ const MiraiCheerfulBingo = (function () {
                       at: (claim.fill && claim.fill.filledAt) || new Date().toISOString(),
                       timeText: formatFillTime((claim.fill && claim.fill.filledAt) || new Date().toISOString()),
                     });
+                    await savePersonal(board.id, card);
                   }
                 }
-                await savePersonal(board.id, card);
-                paint();
               } catch (e) {
-                showError(e.message || String(e));
+                console.warn('[bingo] 共同ビンゴ反映後の保存に失敗:', e);
               }
+              paint();
               return;
             }
             pickIndex = idx;
